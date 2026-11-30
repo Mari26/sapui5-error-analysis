@@ -24,7 +24,6 @@ sap.ui.define([
     const CONSTANTS = Object.freeze({
         CONTROLLER_NAME: "project1.controller.Worklist",
         VIEW_MODEL: "worklistView",
-        TABLE_ID: "table",
         PRODUCTS_COUNT_PATH: "/Products/$count",
         ORDER_INCREMENT: 5,
         STOCK_LIMITS: Object.freeze({
@@ -35,21 +34,6 @@ sap.ui.define([
         PROPERTIES: Object.freeze({
             PRODUCT_NAME: "ProductName",
             UNITS_IN_STOCK: "UnitsInStock"
-        }),
-        I18N: Object.freeze({
-            WORKLIST_TITLE: "worklistTitle",
-            WORKLIST_TABLE_TITLE: "worklistTableTitle",
-            WORKLIST_TABLE_TITLE_COUNT: "worklistTableTitleCount",
-            TABLE_NO_DATA: "tableNoDataText",
-            WORKLIST_NO_DATA_SEARCH: "worklistNoDataWithSearchText",
-            SHARE_EMAIL_SUBJECT: "shareSendEmailWorklistSubject",
-            SHARE_EMAIL_MESSAGE: "shareSendEmailWorklistMessage",
-            STOCK_REMOVED_SUCCESS: "StockRemovedSuccessMsg",
-            STOCK_UPDATED_SUCCESS: "StockUpdatedSuccessMsg",
-            SELECT_PRODUCT_ERROR: "TableNoProductsSelected",
-            BULK_ACTION_ERROR: "BulkActionErrorMsg",
-            CONFIRM_DELETE_TITLE: "ConfirmDeleteTitle",
-            CONFIRM_DELETE_MSG: "ConfirmDeleteProductsMsg"
         })
     });
 
@@ -58,20 +42,19 @@ sap.ui.define([
         formatter: formatter,
 
         onInit: function () {
-            const oTable = this.byId(CONSTANTS.TABLE_ID);
+            const oTable = this.byId("table");
             const iOriginalBusyDelay = oTable ? oTable.getBusyIndicatorDelay() : 0;
             const oResourceBundle = this.getResourceBundle();
             const sSafeShareUrl = window.location.origin + window.location.pathname + window.location.hash;
-            const { I18N, STOCK_LIMITS, PROPERTIES } = CONSTANTS;
 
             this._oTable = oTable;
 
             const oViewModel = new JSONModel({
-                worklistTableTitle: oResourceBundle.getText(I18N.WORKLIST_TABLE_TITLE),
-                shareOnJamTitle: oResourceBundle.getText(I18N.WORKLIST_TITLE),
-                shareSendEmailSubject: oResourceBundle.getText(I18N.SHARE_EMAIL_SUBJECT),
-                shareSendEmailMessage: oResourceBundle.getText(I18N.SHARE_EMAIL_MESSAGE, [sSafeShareUrl]),
-                tableNoDataText: oResourceBundle.getText(I18N.TABLE_NO_DATA),
+                worklistTableTitle: oResourceBundle.getText("worklistTableTitle"),
+                shareOnJamTitle: oResourceBundle.getText("worklistTitle"),
+                shareSendEmailSubject: oResourceBundle.getText("shareSendEmailWorklistSubject"),
+                shareSendEmailMessage: oResourceBundle.getText("shareSendEmailWorklistMessage", [sSafeShareUrl]),
+                tableNoDataText: oResourceBundle.getText("tableNoDataText"),
                 tableBusyDelay: 0,
                 selectedItemsCount: 0,
                 inStock: 0,
@@ -81,8 +64,8 @@ sap.ui.define([
             });
             this.setModel(oViewModel, CONSTANTS.VIEW_MODEL);
 
-            const { OUT_OF_STOCK, SHORTAGE_MIN, SHORTAGE_MAX } = STOCK_LIMITS;
-            const sStockProp = PROPERTIES.UNITS_IN_STOCK;
+            const { OUT_OF_STOCK, SHORTAGE_MIN, SHORTAGE_MAX } = CONSTANTS.STOCK_LIMITS;
+            const sStockProp = CONSTANTS.PROPERTIES.UNITS_IN_STOCK;
 
             this._mFilters = Object.assign(Object.create(null), {
                 inStock: [new Filter(sStockProp, FilterOperator.GT, SHORTAGE_MAX)],
@@ -119,11 +102,10 @@ sap.ui.define([
             const oResourceBundle = this.getResourceBundle();
             const iTotalItems = oEvent.getParameter("total");
             const bIsLengthFinal = oBinding && oBinding.isLengthFinal();
-            const { I18N } = CONSTANTS;
 
             const sTitle = iTotalItems && bIsLengthFinal
-                ? oResourceBundle.getText(I18N.WORKLIST_TABLE_TITLE_COUNT, [iTotalItems])
-                : oResourceBundle.getText(I18N.WORKLIST_TABLE_TITLE);
+                ? oResourceBundle.getText("worklistTableTitleCount", [iTotalItems])
+                : oResourceBundle.getText("worklistTableTitle");
 
             if (oViewModel) {
                 oViewModel.setProperty("/worklistTableTitle", sTitle);
@@ -184,10 +166,9 @@ sap.ui.define([
             }
 
             const oResourceBundle = this.getResourceBundle();
-            const { I18N } = CONSTANTS;
 
-            MessageBox.confirm(oResourceBundle.getText(I18N.CONFIRM_DELETE_MSG, [aSelectedProducts.length]), {
-                title: oResourceBundle.getText(I18N.CONFIRM_DELETE_TITLE),
+            MessageBox.confirm(oResourceBundle.getText("ConfirmDeleteProductsMsg", [aSelectedProducts.length]), {
+                title: oResourceBundle.getText("ConfirmDeleteTitle"),
                 actions: [MessageBox.Action.DELETE, MessageBox.Action.CANCEL],
                 emphasizedAction: MessageBox.Action.DELETE,
                 onClose: (sAction) => {
@@ -200,7 +181,7 @@ sap.ui.define([
                         (oModel, oContext, mHandlers) => {
                             oModel.remove(oContext.getPath(), mHandlers);
                         },
-                        I18N.STOCK_REMOVED_SUCCESS
+                        "StockRemovedSuccessMsg"
                     );
                 }
             });
@@ -225,7 +206,7 @@ sap.ui.define([
 
                     oModel.update(oContext.getPath(), oPayload, mHandlers);
                 },
-                CONSTANTS.I18N.STOCK_UPDATED_SUCCESS
+                "StockUpdatedSuccessMsg"
             );
         },
 
@@ -247,7 +228,7 @@ sap.ui.define([
             const aSelectedProducts = this._oTable ? this._oTable.getSelectedItems() : [];
 
             if (!aSelectedProducts.length) {
-                this._showErrorMessage(this.getResourceBundle().getText(CONSTANTS.I18N.SELECT_PRODUCT_ERROR));
+                this._showErrorMessage(this.getResourceBundle().getText("TableNoProductsSelected"));
                 return null;
             }
 
@@ -286,7 +267,7 @@ sap.ui.define([
 
                     if (iFailed > 0) {
                         this._showErrorMessage(
-                            oResourceBundle.getText(CONSTANTS.I18N.BULK_ACTION_ERROR, [iFailed, iTotal])
+                            oResourceBundle.getText("BulkActionErrorMsg", [iFailed, iTotal])
                         );
                     } else {
                         MessageToast.show(oResourceBundle.getText(sSuccessMessageKey, [iTotal]));
@@ -350,7 +331,8 @@ sap.ui.define([
                     filters: oCfg.filters,
                     success: (oData) => {
                         if (!this._isViewDestroyed()) {
-                            oViewModel.setProperty(oCfg.path, oData);
+                            const iCount = Number.parseInt(oData, 10);
+                            oViewModel.setProperty(oCfg.path, Number.isNaN(iCount) ? 0 : iCount);
                         }
                     },
                     error: (oError) => {
@@ -386,14 +368,13 @@ sap.ui.define([
 
             const oViewModel = this.getModel(CONSTANTS.VIEW_MODEL);
             const oResourceBundle = this.getResourceBundle();
-            const { I18N } = CONSTANTS;
 
             oBinding.filter(aTableSearchState, FilterType.Application);
 
             if (oViewModel) {
                 const sNoDataKey = aTableSearchState.length !== 0
-                    ? I18N.WORKLIST_NO_DATA_SEARCH
-                    : I18N.TABLE_NO_DATA;
+                    ? "worklistNoDataWithSearchText"
+                    : "tableNoDataText";
                 oViewModel.setProperty("/tableNoDataText", oResourceBundle.getText(sNoDataKey));
             }
         },
