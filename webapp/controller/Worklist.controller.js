@@ -57,6 +57,7 @@ sap.ui.define([
                 tableNoDataText: oResourceBundle.getText("tableNoDataText"),
                 tableBusyDelay: 0,
                 selectedItemsCount: 0,
+                busy: false,
                 inStock: 0,
                 shortage: 0,
                 outOfStock: 0,
@@ -237,9 +238,14 @@ sap.ui.define([
 
         _executeBulkAction: function (aSelectedProducts, fnRequest, sSuccessMessageKey) {
             const oModel = this.getModel();
+            const oViewModel = this.getModel(CONSTANTS.VIEW_MODEL);
             const iTotal = aSelectedProducts.length;
 
             if (!oModel || !iTotal || this._isViewDestroyed()) {
+                return;
+            }
+
+            if (oViewModel && oViewModel.getProperty("/busy")) {
                 return;
             }
 
@@ -248,6 +254,9 @@ sap.ui.define([
             let iFailed = 0;
 
             this._oTable.setBusy(true);
+            if (oViewModel) {
+                oViewModel.setProperty("/busy", true);
+            }
 
             const fnOnSettled = (bSuccess) => {
                 iCompleted += 1;
@@ -261,6 +270,9 @@ sap.ui.define([
                     }
 
                     this._oTable.setBusy(false);
+                    if (oViewModel) {
+                        oViewModel.setProperty("/busy", false);
+                    }
                     this._oTable.removeSelections(true);
                     this._syncSelectionCount();
                     this._updateTabCounters();
@@ -274,7 +286,7 @@ sap.ui.define([
                     }
                 }
             };
-
+            
             aSelectedProducts.forEach((oItem) => {
                 const oContext = oItem.getBindingContext();
                 if (!oContext) {

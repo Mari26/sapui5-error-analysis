@@ -137,13 +137,13 @@
         <semantic:positiveAction>
             <semantic:PositiveAction
                 text="{i18n>TableProductsReorder}"
-                enabled="{= ${worklistView>/selectedItemsCount} > 0 }"
+                enabled="{= ${worklistView>/selectedItemsCount} &gt; 0 &amp;&amp; !${worklistView>/busy} }"
                 press=".onUpdateStockObjects"/>
         </semantic:positiveAction>
         <semantic:negativeAction>
             <semantic:NegativeAction
                 text="{i18n>TablePorductsUnlist}"
-                enabled="{= ${worklistView>/selectedItemsCount} > 0 }"
+                enabled="{= ${worklistView>/selectedItemsCount} &gt; 0 &amp;&amp; !${worklistView>/busy} }"
                 press=".onUnlistObjects"/>
         </semantic:negativeAction>
     </semantic:SemanticPage>
